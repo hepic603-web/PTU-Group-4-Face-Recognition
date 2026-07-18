@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 *.db
+!database/ptu_students.db
 *.sqlite
 static/uploads/faces/*
 !static/uploads/faces/.gitkeep

@@ -209,7 +209,7 @@ elif page == "📷 Face Detection":
         col1, col2 = st.columns([1, 1])
         with col1:
             img = Image.open(uploaded)
-            st.image(img, caption="Uploaded Image", use_column_width=True)
+            st.image(img, caption="Uploaded Image", use_container_width=True)
         with col2:
             with st.spinner("🔍 Analyzing face..."):
                 uploaded.seek(0)
@@ -353,7 +353,7 @@ elif page == "🔐 Admin Panel":
                     cols = st.columns(min(len(files), 4))
                     for i, f in enumerate(files):
                         with cols[i % 4]:
-                            st.image(f, use_column_width=True)
+                            st.image(f, use_container_width=True)
 
                 if st.button("🧠 Upload & Train", type="primary") and files:
                     progress = st.progress(0)
