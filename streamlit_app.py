@@ -207,13 +207,12 @@ elif page == "📷 Face Detection":
 
     if uploaded:
         col1, col2 = st.columns([1, 1])
+        img_bytes = uploaded.read()
         with col1:
-            img = Image.open(uploaded)
+            img = Image.open(io.BytesIO(img_bytes))
             st.image(img, caption="Uploaded Image", use_container_width=True)
         with col2:
             with st.spinner("🔍 Analyzing face..."):
-                uploaded.seek(0)
-                img_bytes = uploaded.read()
                 result, error = recognize(img_bytes)
 
             if result:
