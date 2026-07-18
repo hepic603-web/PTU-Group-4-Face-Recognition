@@ -315,11 +315,27 @@ Save this as `streamlit_app.py` in your project root.
 Create `requirements_streamlit.txt`:
 
 ```
-streamlit>=1.28.0
-numpy>=1.24.0
+streamlit>=1.28.0,<2.0.0
+numpy>=1.24.0,<2.0.0
 Pillow>=10.0.0
-opencv-python-headless>=4.8.0
-face-recognition>=1.3.0
+opencv-python-headless>=4.8.0,<5.0.0
+```
+
+**Do not add `face-recognition`/`dlib` here.** They compile from source (CMake + Boost) and either time out or fail on Streamlit Cloud's build environment. The app already falls back to OpenCV's Haar Cascade detector automatically when `face_recognition` isn't installed, so nothing is lost.
+
+You'll also want a `packages.txt` (apt-level system libraries opencv-python-headless needs):
+```
+libgl1
+libglib2.0-0
+libsm6
+libxext6
+libxrender1
+libgomp1
+```
+
+And a `runtime.txt` to pin the Python version, so Streamlit Cloud picks a build with prebuilt numpy/opencv wheels available instead of trying to compile from source:
+```
+python-3.11
 ```
 
 ---
@@ -354,12 +370,10 @@ Your app will be live at:
 
 ## Troubleshooting
 
-### face_recognition install fails
-```bash
-# Linux (Streamlit Cloud uses Linux):
-sudo apt-get install cmake libboost-all-dev libopenblas-dev
-pip install dlib face-recognition
-```
+### face_recognition / dlib install fails or the deploy is stuck for a long time
+This is the #1 cause of slow or failed Streamlit Cloud deploys for this project. `dlib` compiles from source and Streamlit Cloud's build environment often can't finish (or times out) even with `cmake`/`libboost-all-dev` in `packages.txt`.
+
+The fix used in `requirements_streamlit.txt` above is to **not install `face-recognition`/`dlib` on Streamlit Cloud at all**. `streamlit_app.py`'s `encode_face()` already tries `face_recognition` first and silently falls back to OpenCV's Haar Cascade detector if it isn't installed — so the app works fine without it, it's just slightly less accurate than the full `dlib`-based encoder. If you need the higher-accuracy `dlib` encoder, run the **local Flask version** (`requirements.txt`) on your own machine or a host where you control build time (e.g. Railway, a VPS, or Docker), not Streamlit Cloud.
 
 ### SQLite on Streamlit Cloud
 Streamlit Cloud has ephemeral storage — data resets on restart.

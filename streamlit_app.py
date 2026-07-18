@@ -207,7 +207,7 @@ elif page == "📷 Face Detection":
 
     if uploaded:
         col1, col2 = st.columns([1, 1])
-        img_bytes = uploaded.read()
+        img_bytes = uploaded.getvalue()
         with col1:
             img = Image.open(io.BytesIO(img_bytes))
             st.image(img, caption="Uploaded Image", use_container_width=True)
@@ -352,14 +352,14 @@ elif page == "🔐 Admin Panel":
                     cols = st.columns(min(len(files), 4))
                     for i, f in enumerate(files):
                         with cols[i % 4]:
-                            st.image(f, use_container_width=True)
+                            st.image(f.getvalue(), use_container_width=True)
 
                 if st.button("🧠 Upload & Train", type="primary") and files:
                     progress = st.progress(0)
                     saved = 0
                     for i, f in enumerate(files):
                         try:
-                            img_bytes = f.read()
+                            img_bytes = f.getvalue()
                             img = Image.open(io.BytesIO(img_bytes)).convert("RGB")
                             enc = encode_face(np.array(img))
                             if enc is None:
